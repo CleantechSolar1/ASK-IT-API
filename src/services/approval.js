@@ -93,9 +93,11 @@ const createApprovalRequestService = async ({
 
   const [requester, approver] = await Promise.all([
     User.findOne({ _id: requesterId, organizationId }).select("name email"),
-    User.findOne({ _id: approverId, organizationId, isActive: true }).select(
-      "name email",
-    ),
+    User.findOne({
+      _id: approverId,
+      organizationId,
+      isActive: { $ne: false },
+    }).select("name email"),
   ]);
 
   if (!requester) {
