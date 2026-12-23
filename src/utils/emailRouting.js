@@ -47,4 +47,19 @@ const DEFAULT_RECIPIENTS = {
   },
 };
 
-module.exports = { DEFAULT_RECIPIENTS };
+const DEPARTMENTS = [
+  "IT",
+  "FINANCE",
+  "PROCUREMENT",
+  "PROJECT MANAGEMENT",
+  "INFRASTRUCTURE AND DEVELOPMENT",
+  "OPERATIONS AND MAINTENANCE",
+  "LEGAL",
+  "CORPORATE",
+  "RISK MANAGEMENT",
+  "HR and Administration",
+  "Wind",
+  "Business Development",
+];
+
+module.exports = { DEFAULT_RECIPIENTS, DEPARTMENTS };

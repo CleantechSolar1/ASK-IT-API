@@ -73,7 +73,11 @@ const createTicketService = async (
   let specialistEmail = null;
   if (!isAlletechPriority) {
     try {
-      specialistEmail = await getRoutingEmail(payload.category, payload.priority);
+      specialistEmail = await getRoutingEmail(
+        payload.category,
+        payload.priority,
+        payload.department,
+      );
     } catch (error) {
       console.error("[Ticket] Email routing lookup failed:", error.message);
     }
