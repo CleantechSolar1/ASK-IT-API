@@ -142,8 +142,98 @@ const ticketStatusUpdatedTemplate = (ticket) =>
     </p>
   `);
 
+const escapeHtml = (value = "") =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+/* ─── Template 4: Approval Request — Approver Notification ────────────────── */
+
+const approvalRequestTemplate = ({ ticket, approver, requestedBy, message, approvalUrl, expiresAt }) =>
+  wrapper(`
+    <h2 style="font-size:18px; color:#1e3a8a; margin-bottom:4px;">Approval Required</h2>
+    <p style="color:#64748b; font-size:14px; margin-top:8px;">
+      Hello <strong>${escapeHtml(approver?.name || "Approver")}</strong>,
+    </p>
+    <p style="color:#475569; font-size:14px; margin-top:8px;">
+      An approval is required for the following ASK IT ticket.
+    </p>
+
+    <table class="info-table">
+      <tr><td>Ticket ID</td><td><strong>${escapeHtml(ticket.ticketId)}</strong></td></tr>
+      <tr><td>Requested By</td><td>${escapeHtml(ticket.userId?.name || ticket.userEmail || requestedBy?.name || "—")}</td></tr>
+      <tr><td>Category</td><td>${escapeHtml(ticket.category || "—")}</td></tr>
+      ${ticket.subCategory ? `<tr><td>Sub Category</td><td>${escapeHtml(ticket.subCategory)}</td></tr>` : ""}
+      <tr><td>Department</td><td>${escapeHtml(ticket.department || "—")}</td></tr>
+      <tr><td>Priority</td><td>${priorityBadge(ticket.priority)}</td></tr>
+      <tr><td>Approval Requested By</td><td>${escapeHtml(requestedBy?.name || "IT Support")}</td></tr>
+      ${expiresAt ? `<tr><td>Expires On</td><td>${new Date(expiresAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</td></tr>` : ""}
+    </table>
+
+    <div class="desc-box">
+      <strong>Description:</strong><br/>${escapeHtml(ticket.description || "No description provided.")}
+    </div>
+
+    ${message ? `
+      <div class="desc-box" style="border-left-color:#0f766e; margin-top:12px;">
+        <strong>Message from IT:</strong><br/>${escapeHtml(message)}
+      </div>
+    ` : ""}
+
+    <p style="margin-top:24px; font-size:14px; color:#475569;">
+      Please review the request and provide your decision:
+    </p>
+
+    <div style="text-align:center; margin-top:8px;">
+      <a href="${escapeHtml(approvalUrl)}" class="cta">Review Approval</a>
+    </div>
+  `);
+
+/* ─── Template 5: Approval Decision — Stakeholder Notification ───────────── */
+
+const approvalDecisionTemplate = ({ ticket, approval, decision, actor, ticketUrl }) => {
+  const isApproved = decision === "Approved";
+  const badgeStyle = isApproved
+    ? "background:#dcfce7; color:#166534;"
+    : "background:#fee2e2; color:#b91c1c;";
+
+  return wrapper(`
+    <h2 style="font-size:18px; color:#1e3a8a; margin-bottom:4px;">
+      Approval ${isApproved ? "Approved" : "Rejected"}
+    </h2>
+    <p style="color:#64748b; font-size:13px;">
+      The approval request for ticket <strong>${escapeHtml(ticket.ticketId)}</strong> has been ${isApproved ? "approved" : "rejected"}.
+    </p>
+
+    <table class="info-table">
+      <tr><td>Ticket ID</td><td><strong>${escapeHtml(ticket.ticketId)}</strong></td></tr>
+      <tr><td>Category</td><td>${escapeHtml(ticket.category || "—")}</td></tr>
+      <tr><td>Decision</td><td><span class="badge" style="${badgeStyle}">${escapeHtml(decision)}</span></td></tr>
+      <tr><td>${isApproved ? "Approved By" : "Rejected By"}</td><td>${escapeHtml(actor?.name || "—")} (${escapeHtml(actor?.email || "—")})</td></tr>
+      <tr><td>Date &amp; Time</td><td>${new Date(approval.respondedAt || Date.now()).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</td></tr>
+    </table>
+
+    ${approval.responseComment ? `
+      <div class="desc-box" style="border-left-color:${isApproved ? "#16a34a" : "#dc2626"};">
+        <strong>${isApproved ? "Comment" : "Reason"}:</strong><br/>${escapeHtml(approval.responseComment)}
+      </div>
+    ` : ""}
+
+    ${ticketUrl ? `
+      <div style="text-align:center; margin-top:8px;">
+        <a href="${escapeHtml(ticketUrl)}" class="cta">View Ticket in ASK IT</a>
+      </div>
+    ` : ""}
+  `);
+};
+
 module.exports = {
   ticketCreatedTemplate,
   adminNotificationTemplate,
   ticketStatusUpdatedTemplate,
+  approvalRequestTemplate,
+  approvalDecisionTemplate,
 };

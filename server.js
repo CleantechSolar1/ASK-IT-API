@@ -9,6 +9,7 @@ const issueCategoryRoutes = require("./src/routes/issueCategory");
 const subAdminRoutes = require("./src/routes/subAdmin");
 const emailRoutingRoutes = require("./src/routes/emailRouting");
 const userRoutes = require("./src/routes/user");
+const approvalRoutes = require("./src/routes/approval");
 
 dotenv.config();
 
@@ -81,6 +82,7 @@ app.use("/categories", issueCategoryRoutes);
 app.use("/sub-admins", subAdminRoutes);
 app.use("/email-routing", emailRoutingRoutes);
 app.use("/users", userRoutes);
+app.use("/approvals", approvalRoutes);
 
 app.get("/", (req, res) => {
   res.send("Ticketing API Running");

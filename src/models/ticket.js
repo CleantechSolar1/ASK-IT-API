@@ -49,7 +49,14 @@ const ticketActionBySchema = new mongoose.Schema(
     },
     action: {
       type: String,
-      enum: ["commented", "status_updated", "delegated"],
+      enum: [
+        "commented",
+        "status_updated",
+        "delegated",
+        "approval_requested",
+        "approval_approved",
+        "approval_rejected",
+      ],
     },
     at: {
       type: Date,
@@ -62,7 +69,14 @@ const ticketActionLogSchema = new mongoose.Schema(
   {
     action: {
       type: String,
-      enum: ["commented", "status_updated", "delegated"],
+      enum: [
+        "commented",
+        "status_updated",
+        "delegated",
+        "approval_requested",
+        "approval_approved",
+        "approval_rejected",
+      ],
       required: true,
     },
     actorId: {
@@ -107,6 +121,23 @@ const ticketActionLogSchema = new mongoose.Schema(
     },
     commentId: {
       type: mongoose.Schema.Types.ObjectId,
+    },
+    approvalId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Approval",
+    },
+    approvalApproverName: {
+      type: String,
+      trim: true,
+    },
+    approvalApproverEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+    },
+    approvalComment: {
+      type: String,
+      trim: true,
     },
   },
   { timestamps: true },
@@ -172,6 +203,18 @@ const ticketSchema = new mongoose.Schema(
 
     department: {
       type: String,
+    },
+
+    approvalStatus: {
+      type: String,
+      enum: ["Not Required", "Pending", "Approved", "Rejected"],
+      default: "Not Required",
+    },
+
+    currentApprovalId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Approval",
+      default: null,
     },
 
     attachments: [
